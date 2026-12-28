@@ -15,9 +15,12 @@ def current_user_id() -> str:
 
 @app.route("/account")
 def account():
-    # VULNERABLE: the account id comes from the request parameter
-    # and is not checked against the authenticated user.
-    user_id = request.args.get("id", current_user_id())
+    # FIXED: the account is derived from the authenticated user,
+    # and requests for another account are rejected.
+    user_id = current_user_id()
+    requested_id = request.args.get("id", user_id)
+    if requested_id != user_id:
+        abort(403)
     user = USERS.get(user_id)
     if not user:
         abort(404)
